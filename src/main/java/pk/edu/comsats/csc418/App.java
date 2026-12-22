@@ -179,8 +179,3 @@ class CalculatorTest {
     }
 }
 ```[cite: 1, 2, 3]
-
-### Screenshot for Step 2 (SS-2)
-* Jab **EC2 / terminal** par `mvn test` chalayein to uska green output screenshot lein aur Word file mein **`SS-2`** mein paste karein (agar abhi EC2 par nahi hain to pehle ye 2 files GitHub par commit kar lein; `mvn test` ka SS EC2 setup ke foran baad lenge)[cite: 2, 3, 4, 8].
-
-Dono files commit ho jayein to batayein — phir **Step 3 (Dockerfile — R2)** dete hain[cite: 3].
