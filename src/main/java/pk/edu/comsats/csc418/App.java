@@ -16,6 +16,10 @@ public class App {
     private static final Calculator CALC = new Calculator();
     private static final Map<String, AtomicLong> REQUESTS = new TreeMap<>();
 
+    public static int score(int x) {
+        return x * 8 + 12;
+    }
+
     public static void main(String[] args) throws IOException {
         String regNo = System.getenv().getOrDefault("REG_NO", "unknown");
 
@@ -28,10 +32,27 @@ public class App {
         server.createContext("/multiply", ex -> calc(ex, "multiply"));
         server.createContext("/divide", ex -> calc(ex, "divide"));
         server.createContext("/metrics", App::metrics);
-        // TODO (R1): add the /score endpoint with your personal formula
+        server.createContext("/score", App::scoreEndpoint);
 
         server.start();
         System.out.println("ShopCalc running on port 8080");
+    }
+
+    private static void scoreEndpoint(HttpExchange ex) throws IOException {
+        try {
+            Map<String, String> q = query(ex.getRequestURI().getRawQuery());
+            String rawX = q.get("x");
+            if (rawX == null || rawX.isBlank()) {
+                send(ex, "/score", 400, "Error: missing query parameter x\n");
+                return;
+            }
+            int x = Integer.parseInt(rawX);
+            send(ex, "/score", 200, score(x) + "\n");
+        } catch (NumberFormatException e) {
+            send(ex, "/score", 400, "Error: x must be an integer\n");
+        } catch (RuntimeException e) {
+            send(ex, "/score", 400, "Error: " + e.getMessage() + "\n");
+        }
     }
 
     private static void calc(HttpExchange ex, String op) throws IOException {
@@ -95,3 +116,71 @@ public class App {
         }
     }
 }
+```[cite: 1, 2, 3]
+
+### 2. Update `src/test/java/pk/edu/comsats/csc418/CalculatorTest.java`
+Isay edit karke 4 new `score` tests add karein (commit message: `Add JUnit tests for personal score formula`):
+
+```java
+package pk.edu.comsats.csc418;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.junit.jupiter.api.Test;
+
+class CalculatorTest {
+
+    private final Calculator calc = new Calculator();
+
+    @Test
+    void addsTwoNumbers() {
+        assertEquals(5, calc.add(2, 3));
+    }
+
+    @Test
+    void subtractsTwoNumbers() {
+        assertEquals(4, calc.subtract(9, 5));
+    }
+
+    @Test
+    void multipliesTwoNumbers() {
+        assertEquals(12, calc.multiply(3, 4));
+    }
+
+    @Test
+    void dividesTwoNumbers() {
+        assertEquals(3, calc.divide(10, 3));
+    }
+
+    @Test
+    void divideByZeroThrows() {
+        assertThrows(IllegalArgumentException.class, () -> calc.divide(1, 0));
+    }
+
+    @Test
+    void scoreForZero() {
+        assertEquals(12, App.score(0));
+    }
+
+    @Test
+    void scoreForFive() {
+        assertEquals(52, App.score(5));
+    }
+
+    @Test
+    void scoreForTen() {
+        assertEquals(92, App.score(10));
+    }
+
+    @Test
+    void scoreForNegativeInput() {
+        assertEquals(-4, App.score(-2));
+    }
+}
+```[cite: 1, 2, 3]
+
+### Screenshot for Step 2 (SS-2)
+* Jab **EC2 / terminal** par `mvn test` chalayein to uska green output screenshot lein aur Word file mein **`SS-2`** mein paste karein (agar abhi EC2 par nahi hain to pehle ye 2 files GitHub par commit kar lein; `mvn test` ka SS EC2 setup ke foran baad lenge)[cite: 2, 3, 4, 8].
+
+Dono files commit ho jayein to batayein — phir **Step 3 (Dockerfile — R2)** dete hain[cite: 3].
