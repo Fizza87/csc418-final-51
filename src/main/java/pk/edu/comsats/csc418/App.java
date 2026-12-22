@@ -73,7 +73,6 @@ public class App {
         }
     }
 
-    /** Prometheus text format: one counter per endpoint. */
     private static void metrics(HttpExchange ex) throws IOException {
         StringBuilder sb = new StringBuilder();
         sb.append("# HELP shopcalc_requests_total Requests handled by this replica.\n");
@@ -116,66 +115,3 @@ public class App {
         }
     }
 }
-```[cite: 1, 2, 3]
-
-### 2. Update `src/test/java/pk/edu/comsats/csc418/CalculatorTest.java`
-Isay edit karke 4 new `score` tests add karein (commit message: `Add JUnit tests for personal score formula`):
-
-```java
-package pk.edu.comsats.csc418;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import org.junit.jupiter.api.Test;
-
-class CalculatorTest {
-
-    private final Calculator calc = new Calculator();
-
-    @Test
-    void addsTwoNumbers() {
-        assertEquals(5, calc.add(2, 3));
-    }
-
-    @Test
-    void subtractsTwoNumbers() {
-        assertEquals(4, calc.subtract(9, 5));
-    }
-
-    @Test
-    void multipliesTwoNumbers() {
-        assertEquals(12, calc.multiply(3, 4));
-    }
-
-    @Test
-    void dividesTwoNumbers() {
-        assertEquals(3, calc.divide(10, 3));
-    }
-
-    @Test
-    void divideByZeroThrows() {
-        assertThrows(IllegalArgumentException.class, () -> calc.divide(1, 0));
-    }
-
-    @Test
-    void scoreForZero() {
-        assertEquals(12, App.score(0));
-    }
-
-    @Test
-    void scoreForFive() {
-        assertEquals(52, App.score(5));
-    }
-
-    @Test
-    void scoreForTen() {
-        assertEquals(92, App.score(10));
-    }
-
-    @Test
-    void scoreForNegativeInput() {
-        assertEquals(-4, App.score(-2));
-    }
-}
-```[cite: 1, 2, 3]
